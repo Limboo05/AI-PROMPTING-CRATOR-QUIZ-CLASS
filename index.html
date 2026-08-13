@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Camp Quiz — Set 2</title>
+<style>
+  :root{
+    --ink:#14132b;
+    --ink2:#1e1c3d;
+    --paper:#fdf9ef;
+    --paper-dim:#f1ead8;
+    --rtf:#3ac6d6;
+    --golf:#5fbf5f;
+    --brand:#ff7a33;
+    --danger:#ff4d8d;
+    --good:#2fbf71;
+    --line:#0c0b1a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:transparent;}
+  body{
+    font-family:'Arial Black','Arial',Helvetica,sans-serif;
+    color:var(--ink);
+    min-height:100%;
+  }
+  .app{
+    max-width:760px;
+    margin:0 auto;
+    padding:22px 16px 40px;
+  }
+  .brandbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+    color:var(--paper);
+  }
+  .brandbar .lockup{
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    opacity:.75;
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:700;
+  }
+  .brandbar .lockup b{color:var(--golf);}
+  .dots-header{
+    background:
+      radial-gradient(circle, rgba(253,249,239,.16) 1.4px, transparent 1.6px) 0 0/14px 14px,
+      var(--ink);
+    border:3px solid var(--line);
+    border-radius:16px;
+    padding:20px 20px 16px;
+    box-shadow:7px 7px 0 var(--line);
+    margin-bottom:20px;
+  }
+  .title{
+    color:var(--paper);
+    font-size:26px;
+    line-height:1.05;
+    letter-spacing:-.01em;
+    margin:2px 0 6px;
+    transform:skewX(-3deg);
+  }
+  .title span{color:var(--golf);}
+  .subtitle{
+    color:var(--paper-dim);
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    opacity:.85;
+  }
+  .meta-pills{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .pill{
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:11px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--ink);
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:999px;
+    padding:5px 10px;
+  }
+
+  .panel{
+    background:var(--paper);
+    border:3px solid var(--line);
+    border-radius:14px;
+    box-shadow:6px 6px 0 var(--line);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+  }
+  @media (max-width:480px){.grid{grid-template-columns:repeat(2,1fr);}}
+  .student-tile{
+    padding:16px 10px 12px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .08s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .student-tile:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--line) !important;}
+  .student-tile .num{
+    font-size:26px;
+    line-height:1;
+    margin-bottom:4px;
+  }
+  .student-tile .name{
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:11px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    opacity:.7;
+    margin-bottom:8px;
+  }
+  .status-chip{
+    display:inline-block;
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:10px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    padding:4px 8px;
+    border-radius:999px;
+    border:2px solid var(--line);
+  }
+  .status-new{background:var(--paper-dim);color:#8a8264;}
+  .status-pass{background:var(--good);color:#08301a;}
+  .status-fail{background:var(--danger);color:#3a0018;}
+  .attempt-note{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:9.5px;
+    font-weight:700;
+    opacity:.55;
+    margin-top:5px;
+  }
+  .leaderboard-note{
+    color:var(--paper-dim);
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:11px;
+    font-weight:700;
+    text-align:center;
+    margin-top:14px;
+    opacity:.7;
+  }
+
+  .quiz-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .student-badge{
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:12px;
+    color:var(--paper);
+    background:var(--ink2);
+    border:2px solid var(--line);
+    border-radius:999px;
+    padding:6px 12px;
+  }
+  .timer-wrap{position:relative;width:52px;height:52px;flex-shrink:0;}
+  .timer-wrap svg{width:52px;height:52px;transform:rotate(-90deg);}
+  .timer-wrap circle{fill:none;stroke-width:6;}
+  .timer-track{stroke:var(--paper-dim);}
+  .timer-bar{
+    stroke:var(--good);
+    stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear, stroke .2s;
+  }
+  .timer-num{
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Arial Black',Arial,sans-serif;
+    font-size:16px;
+    color:var(--ink);
+  }
+  .timer-wrap.urgent .timer-num{color:var(--danger);animation:pulse .5s infinite;}
+  .timer-wrap.urgent .timer-bar{stroke:var(--danger);}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
+
+  .progress-row{
+    display:flex;
+    gap:3px;
+    margin-bottom:16px;
+  }
+  .seg{
+    flex:1;
+    height:7px;
+    border-radius:3px;
+    background:var(--paper-dim);
+    border:1.5px solid var(--line);
+  }
+  .seg.done-correct{background:var(--good);}
+  .seg.done-wrong{background:var(--danger);}
+  .seg.current{background:var(--golf);}
+
+  .topic-tag{
+    display:inline-block;
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--paper);
+    border-radius:999px;
+    padding:4px 11px;
+    margin-bottom:10px;
+    border:2px solid var(--line);
+  }
+  .q-panel{
+    padding:22px 20px 20px;
+    margin-bottom:16px;
+    background:
+      radial-gradient(circle, rgba(20,19,43,.05) 1.3px, transparent 1.5px) 0 0/12px 12px,
+      var(--paper);
+  }
+  .q-count{
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:11px;
+    opacity:.5;
+    margin-bottom:6px;
+  }
+  .q-text{
+    font-size:19px;
+    line-height:1.3;
+    letter-spacing:-.01em;
+  }
+  .options{
+    display:grid;
+    gap:10px;
+  }
+  .opt-btn{
+    text-align:left;
+    padding:13px 16px;
+    background:var(--paper);
+    border:3px solid var(--line);
+    border-radius:12px;
+    box-shadow:4px 4px 0 var(--line);
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    color:var(--ink);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    transition:transform .06s ease;
+  }
+  .opt-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line);}
+  .opt-btn .letter{
+    flex-shrink:0;
+    width:24px;height:24px;
+    border-radius:50%;
+    border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11.5px;
+    background:var(--paper-dim);
+  }
+  .opt-btn.tf{font-size:16px;}
+  .opt-btn.locked{cursor:default;}
+  .opt-btn.correct-answer{background:var(--good);color:#08301a;}
+  .opt-btn.wrong-answer{background:var(--danger);color:#3a0018;}
+  .opt-btn.dim{opacity:.5;}
+
+  .feedback-strip{
+    text-align:center;
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    margin-top:12px;
+    height:16px;
+  }
+  .feedback-strip.correct{color:var(--good);}
+  .feedback-strip.wrong{color:var(--danger);}
+
+  .result-panel{
+    padding:30px 22px 26px;
+    text-align:center;
+  }
+  .burst{
+    font-size:15px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    padding:6px 14px;
+    border-radius:999px;
+    display:inline-block;
+    border:2px solid var(--line);
+    margin-bottom:14px;
+  }
+  .burst.pass{background:var(--good);color:#08301a;}
+  .burst.fail{background:var(--danger);color:#3a0018;}
+  .big-score{
+    font-size:56px;
+    line-height:1;
+    margin:6px 0 4px;
+  }
+  .score-sub{
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:700;
+    font-size:13px;
+    opacity:.65;
+    margin-bottom:20px;
+  }
+  .topic-breakdown{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .tb-item{
+    border:2px solid var(--line);
+    border-radius:10px;
+    padding:10px 6px;
+  }
+  .tb-item .tb-label{
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    opacity:.6;
+    margin-bottom:4px;
+  }
+  .tb-item .tb-score{font-size:18px;}
+  .btn{
+    font-family:Arial,Helvetica,sans-serif;
+    font-weight:800;
+    font-size:13.5px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    padding:13px 20px;
+    border-radius:12px;
+    border:3px solid var(--line);
+    box-shadow:4px 4px 0 var(--line);
+    cursor:pointer;
+    background:var(--paper);
+    color:var(--ink);
+    display:inline-block;
+    margin:4px;
+    transition:transform .06s ease;
+  }
+  .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line);}
+  .btn.primary{background:var(--golf);}
+  .btn.retake{background:var(--danger);color:#fff;}
+
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brandbar">
+    <div class="lockup">Little Leaders <b>×</b> Limbotech</div>
+    <div class="lockup" id="screenLabel">Creator Camp Quiz — Set 2</div>
+  </div>
+
+  <div id="screen-select">
+    <div class="dots-header">
+      <div class="title">CREATOR CAMP <span>CHECKPOINT</span></div>
+      <div class="subtitle">30 questions · covers R-T-F, Prompt Golf &amp; Brand Lab</div>
+      <div class="meta-pills">
+        <div class="pill">⏱ 15s / question</div>
+        <div class="pill">✓ 70% to pass</div>
+        <div class="pill">↻ Retake if you don't pass</div>
+      </div>
+    </div>
+    <div class="grid" id="studentGrid"></div>
+    <div class="leaderboard-note">Tap your name to start. Results are saved to the shared class board.</div>
+  </div>
+
+  <div id="screen-quiz" class="hidden">
+    <div class="quiz-header">
+      <div class="student-badge" id="quizStudentBadge">Student 1</div>
+      <div class="timer-wrap" id="timerWrap">
+        <svg viewBox="0 0 52 52">
+          <circle class="timer-track" cx="26" cy="26" r="21"></circle>
+          <circle class="timer-bar" id="timerBar" cx="26" cy="26" r="21" stroke-dasharray="132" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="timer-num" id="timerNum">15</div>
+      </div>
+    </div>
+    <div class="progress-row" id="progressRow"></div>
+    <div class="panel q-panel">
+      <span class="topic-tag" id="topicTag">R-T-F</span>
+      <div class="q-count" id="qCount">Question 1 of 30</div>
+      <div class="q-text" id="qText">Question text</div>
+    </div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-strip" id="feedbackStrip"></div>
+  </div>
+
+  <div id="screen-results" class="hidden">
+    <div class="panel result-panel">
+      <div class="burst" id="resultBurst">PASSED</div>
+      <div class="big-score" id="resultPct">83%</div>
+      <div class="score-sub" id="resultSub">25 / 30 correct</div>
+      <div class="topic-breakdown" id="topicBreakdown"></div>
+      <div id="resultActions"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  // topic: rtf (Day 1 - R-T-F / AI Battle Royale), golf (Day 2 - Prompt Golf), brand (Day 4 - Logo & Brand Lab)
+  const TOPIC_META = {
+    rtf:   { label: 'R-T-F',      color: '#3ac6d6' },
+    golf:  { label: 'PROMPT GOLF',color: '#5fbf5f' },
+    brand: { label: 'BRAND LAB',  color: '#ff7a33' }
+  };
+
+  const QUESTIONS = [
+    // ---- R-T-F / AI BATTLE ROYALE (Day 1) ----
+    { topic:'rtf', type:'mc', q:"What does R-T-F stand for?",
+      options:["Role \u2013 Task \u2013 Format","Read \u2013 Type \u2013 Finish","Rate \u2013 Time \u2013 Feedback","Role \u2013 Time \u2013 Fun"], correct:0 },
+    { topic:'rtf', type:'tf', q:"In the Spark demo, \u201CWrite something for my project\u201D was the strong prompt.",
+      options:["True","False"], correct:1 },
+    { topic:'rtf', type:'mc', q:"What made the second Spark demo prompt so much better?",
+      options:["It was longer","It gave the AI a Role, a Task, and a Format","It used more emojis","It was typed faster"], correct:1 },
+    { topic:'rtf', type:'tf', q:"In Mission 2 (Prompt Battle Arena), the class votes on which output is funnier, more useful, or more surprising.",
+      options:["True","False"], correct:0 },
+    { topic:'rtf', type:'mc', q:"In Mission 3 (Bad Prompt Makeover), what's wrong with \u201CTell me about dogs\u201D?",
+      options:["Nothing, it's a great prompt","It has no Role, Task, or clear Format","It's too long","It has too much detail"], correct:1 },
+    { topic:'rtf', type:'mc', q:"What is the \u201CTask\u201D part of R-T-F?",
+      options:["Who the AI should pretend to be","What exactly you want done","How the answer should look","How long the answer should be"], correct:1 },
+    { topic:'rtf', type:'tf', q:"The Day 1 Daily Boss Challenge asks students to make the AI genuinely laugh in exactly 2 sentences.",
+      options:["True","False"], correct:0 },
+    { topic:'rtf', type:'mc', q:"In Mission 4 (Prompt Roulette), how long does each student get per topic?",
+      options:["90 seconds","15 minutes","4 minutes","3 minutes"], correct:0 },
+    { topic:'rtf', type:'tf', q:"Losing pairs in Mission 2 are encouraged to \u201Csteal\u201D one trick they saw work.",
+      options:["True","False"], correct:0 },
+    { topic:'rtf', type:'mc', q:"Which of these is an example of the \u201CFormat\u201D part of R-T-F?",
+      options:["A chef, a coach, a scientist","A list, a rap, a story, 3 bullet points","Explaining why dogs wag their tails","A NASA engineer"], correct:1 },
+
+    // ---- PROMPT GOLF (Day 2) ----
+    { topic:'golf', type:'mc', q:"In Prompt Golf, what is your \u201Cscore\u201D?",
+      options:["How many minutes you take","The number of words in your prompt","How many AI tools you use","How many questions you answer"], correct:1 },
+    { topic:'golf', type:'tf', q:"In Prompt Golf, a lower word count is better \u2014 just like real golf.",
+      options:["True","False"], correct:0 },
+    { topic:'golf', type:'mc', q:"What is the \u201CQuality Gate\u201D in Prompt Golf?",
+      options:["A limit on how many prompts you can write","If the output doesn't hit the target, you're disqualified \u2014 no matter the word count","A rule that all prompts must rhyme","A strict 2-minute time limit"], correct:1 },
+    { topic:'golf', type:'tf', q:"In the Spark demo, the rambling prompt was around 45 words and the tight version was 14 words.",
+      options:["True","False"], correct:0 },
+    { topic:'golf', type:'mc', q:"What's the core \u201Ctrick\u201D behind Prompt Golf's scoring rules?",
+      options:["Specific beats long \u2014 a clear Role+Task+Format beats a rambling paragraph","Longer prompts always score better","Format doesn't matter, only length","Only word count matters, never quality"], correct:0 },
+    { topic:'golf', type:'mc', q:"In Mission 3 (Prompt Golf Speed Round), what is \u201Cpar\u201D?",
+      options:["The maximum time allowed","The word count to beat","The number of AI tools allowed","The number of topics covered"], correct:1 },
+    { topic:'golf', type:'tf', q:"In Mission 4 (Sudden Death Bracket), a prompt that misses the target can still win if it has the lowest word count.",
+      options:["True","False"], correct:1 },
+    { topic:'golf', type:'mc', q:"In Mission 2 (Precision Targets), what's the actual goal?",
+      options:["Write the longest possible prompt","Write the shortest possible prompt that reliably hits an exact target","Avoid using any format","Skip the target and freestyle"], correct:1 },
+    { topic:'golf', type:'tf', q:"The Day 2 Daily Boss Challenge target must rhyme and must avoid using the word \u201Cfriend.\u201D",
+      options:["True","False"], correct:0 },
+    { topic:'golf', type:'mc', q:"What gets logged at the end of the Day 2 60-Second Flex?",
+      options:["Portfolio Entry #1","Portfolio Entry #2","Portfolio Entry #4","Portfolio Entry #6"], correct:1 },
+
+    // ---- LOGO & BRAND LAB (Day 4) ----
+    { topic:'brand', type:'mc', q:"What are the 4 parts of the Brand Formula?",
+      options:["Subject + Style + Mood + Details","Idea + Vibe + Look + Hook","Character + Scene + Action + Caption","Name + Logo + Price + Sale"], correct:1 },
+    { topic:'brand', type:'tf', q:"\u201CVibe\u201D words describe the personality of the brand, like playful or bold.",
+      options:["True","False"], correct:0 },
+    { topic:'brand', type:'mc', q:"In the Spark demo, what business idea did the facilitator start with?",
+      options:["A sneaker brand","A bakery that sells planet-shaped cookies","A pet-sitting service","A skateboard company"], correct:1 },
+    { topic:'brand', type:'tf', q:"The \u201CLook\u201D in the Brand Formula only means the logo, not colors.",
+      options:["True","False"], correct:1 },
+    { topic:'brand', type:'mc', q:"What should you lock in first, before touching any visuals?",
+      options:["Idea and Vibe","Logo colors","Tagline","Product mockup"], correct:0 },
+    { topic:'brand', type:'mc', q:"What is a \u201CHook\u201D in the Brand Formula?",
+      options:["The business's biggest expense","A short, memorable tagline","The logo icon","The vibe word list"], correct:1 },
+    { topic:'brand', type:'tf', q:"When naming your color palette, you should just use hex codes, not names.",
+      options:["True","False"], correct:1 },
+    { topic:'brand', type:'mc', q:"What's the point of the Product Mockup Speed Round?",
+      options:["Create a brand new logo each round","Apply your existing brand kit consistently to a real object","Pick new vibe words","Redesign your tagline"], correct:1 },
+    { topic:'brand', type:'tf', q:"The Shark Tank Pitch Show gives each student 30 seconds to pitch their brand.",
+      options:["True","False"], correct:0 },
+    { topic:'brand', type:'mc', q:"The Logo Design Sprint builds directly on which formula from the day before?",
+      options:["The Image Formula: Subject + Style + Mood + Details","The Comic Chain","The Story Arc","There was no formula"], correct:0 }
+  ];
+
+  const TOTAL_Q = QUESTIONS.length; // 30
+  const TIME_PER_Q = 15;
+  const PASS_PCT = 0.70;
+  const STORAGE_PREFIX = 'quizresult2:student_'; // separate board from quiz set 1
+
+  let currentStudent = null;
+  let quizQueue = [];
+  let qIndex = 0;
+  let correctCount = 0;
+  let perTopicResult = { rtf:{c:0,t:0}, golf:{c:0,t:0}, brand:{c:0,t:0} };
+  let answerLog = [];
+  let timerInterval = null;
+  let timeLeft = TIME_PER_Q;
+  let locked = false;
+
+  const studentBoard = {};
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function buildQueue(){
+    const shuffledQ = shuffle(QUESTIONS);
+    return shuffledQ.map(orig => {
+      const optIdx = orig.options.map((_,i)=>i);
+      const shuffledIdx = shuffle(optIdx);
+      const newOptions = shuffledIdx.map(i => orig.options[i]);
+      const newCorrect = shuffledIdx.indexOf(orig.correct);
+      return { topic: orig.topic, type: orig.type, q: orig.q, options: newOptions, correct: newCorrect };
+    });
+  }
+
+  async function loadBoard(){
+    for(let n=1;n<=9;n++){
+      try{
+        const res = await window.storage.get(STORAGE_PREFIX+n, true);
+        studentBoard[n] = res ? JSON.parse(res.value) : null;
+      }catch(e){
+        studentBoard[n] = null;
+      }
+    }
+  }
+
+  async function saveResult(n, record){
+    try{
+      const existing = studentBoard[n];
+      const attempts = existing ? (existing.attempts || 0) + 1 : 1;
+      const bestPct = existing && existing.bestPct > record.pct ? existing.bestPct : record.pct;
+      const passed = (existing && existing.passed) || record.passed;
+      const data = { attempts, bestPct, passed, lastPct: record.pct, lastPassed: record.passed, lastDate: new Date().toISOString() };
+      await window.storage.set(STORAGE_PREFIX+n, JSON.stringify(data), true);
+      studentBoard[n] = data;
+    }catch(e){
+      console.error('Could not save result', e);
+    }
+  }
+
+  function renderStudentGrid(){
+    const grid = document.getElementById('studentGrid');
+    grid.innerHTML = '';
+    const colors = ['#3ac6d6','#5fbf5f','#ff7a33'];
+    for(let n=1;n<=9;n++){
+      const data = studentBoard[n];
+      const tile = document.createElement('div');
+      tile.className = 'panel student-tile';
+      tile.style.borderTopColor = colors[(n-1)%3];
+      tile.style.borderTopWidth = '6px';
+
+      let statusHtml, noteHtml = '';
+      if(!data){
+        statusHtml = '<span class="status-chip status-new">Not started</span>';
+      } else if(data.passed){
+        statusHtml = '<span class="status-chip status-pass">Passed \u2713 '+Math.round(data.bestPct*100)+'%</span>';
+        noteHtml = '<div class="attempt-note">'+data.attempts+' attempt'+(data.attempts>1?'s':'')+'</div>';
+      } else {
+        statusHtml = '<span class="status-chip status-fail">Try again \u00b7 '+Math.round(data.lastPct*100)+'%</span>';
+        noteHtml = '<div class="attempt-note">'+data.attempts+' attempt'+(data.attempts>1?'s':'')+'</div>';
+      }
+
+      tile.innerHTML =
+        '<div class="num">'+n+'</div>'+
+        '<div class="name">Student '+n+'</div>'+
+        statusHtml + noteHtml;
+
+      tile.addEventListener('click', () => startQuiz(n));
+      grid.appendChild(tile);
+    }
+  }
+
+  function startQuiz(n){
+    currentStudent = n;
+    quizQueue = buildQueue();
+    qIndex = 0;
+    correctCount = 0;
+    perTopicResult = { rtf:{c:0,t:0}, golf:{c:0,t:0}, brand:{c:0,t:0} };
+    answerLog = [];
+
+    document.getElementById('screen-select').classList.add('hidden');
+    document.getElementById('screen-results').classList.add('hidden');
+    document.getElementById('screen-quiz').classList.remove('hidden');
+    document.getElementById('screenLabel').textContent = 'Question 1 of ' + TOTAL_Q;
+    document.getElementById('quizStudentBadge').textContent = 'Student ' + n;
+
+    buildProgressRow();
+    showQuestion();
+  }
+
+  function buildProgressRow(){
+    const row = document.getElementById('progressRow');
+    row.innerHTML = '';
+    for(let i=0;i<TOTAL_Q;i++){
+      const seg = document.createElement('div');
+      seg.className = 'seg';
+      seg.id = 'seg-'+i;
+      row.appendChild(seg);
+    }
+  }
+
+  function updateProgressSeg(i, result){
+    const seg = document.getElementById('seg-'+i);
+    if(!seg) return;
+    seg.classList.remove('current');
+    seg.classList.add(result === 'correct' ? 'done-correct' : 'done-wrong');
+  }
+
+  function showQuestion(){
+    locked = false;
+    clearInterval(timerInterval);
+    timeLeft = TIME_PER_Q;
+
+    const cur = quizQueue[qIndex];
+    const meta = TOPIC_META[cur.topic];
+
+    document.getElementById('screenLabel').textContent = 'Question ' + (qIndex+1) + ' of ' + TOTAL_Q;
+    const tag = document.getElementById('topicTag');
+    tag.textContent = meta.label;
+    tag.style.background = meta.color;
+
+    document.getElementById('qCount').textContent = 'Question ' + (qIndex+1) + ' of ' + TOTAL_Q;
+    document.getElementById('qText').textContent = cur.q;
+    document.getElementById('feedbackStrip').textContent = '';
+    document.getElementById('feedbackStrip').className = 'feedback-strip';
+
+    const seg = document.getElementById('seg-'+qIndex);
+    if(seg){ seg.classList.add('current'); }
+
+    const wrap = document.getElementById('optionsWrap');
+    wrap.innerHTML = '';
+    const letters = ['A','B','C','D'];
+    cur.options.forEach((opt, i) => {
+      const btn = document.createElement('div');
+      btn.className = 'opt-btn' + (cur.type === 'tf' ? ' tf' : '');
+      btn.innerHTML = '<span class="letter">'+letters[i]+'</span><span>'+opt+'</span>';
+      btn.addEventListener('click', () => selectAnswer(i));
+      wrap.appendChild(btn);
+    });
+
+    startTimer();
+  }
+
+  function startTimer(){
+    const bar = document.getElementById('timerBar');
+    const num = document.getElementById('timerNum');
+    const wrapEl = document.getElementById('timerWrap');
+    const circumference = 132;
+    wrapEl.classList.remove('urgent');
+    bar.style.stroke = '#2fbf71';
+    bar.style.strokeDashoffset = 0;
+    num.textContent = timeLeft;
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      num.textContent = Math.max(timeLeft,0);
+      const offset = circumference * (1 - timeLeft/TIME_PER_Q);
+      bar.style.strokeDashoffset = offset;
+      if(timeLeft <= 5){
+        wrapEl.classList.add('urgent');
+      }
+      if(timeLeft <= 0){
+        clearInterval(timerInterval);
+        if(!locked) selectAnswer(-1);
+      }
+    }, 1000);
+  }
+
+  function selectAnswer(choiceIdx){
+    if(locked) return;
+    locked = true;
+    clearInterval(timerInterval);
+
+    const cur = quizQueue[qIndex];
+    const isCorrect = choiceIdx === cur.correct;
+    const buttons = document.querySelectorAll('#optionsWrap .opt-btn');
+
+    buttons.forEach((btn, i) => {
+      btn.classList.add('locked');
+      if(i === cur.correct){
+        btn.classList.add('correct-answer');
+      } else if(i === choiceIdx){
+        btn.classList.add('wrong-answer');
+      } else {
+        btn.classList.add('dim');
+      }
+    });
+
+    const fb = document.getElementById('feedbackStrip');
+    if(isCorrect){
+      fb.textContent = 'Correct!';
+      fb.classList.add('correct');
+      correctCount++;
+      answerLog.push('correct');
+      updateProgressSeg(qIndex, 'correct');
+    } else {
+      fb.textContent = choiceIdx === -1 ? "Time's up \u2014 next one" : 'Not quite';
+      fb.classList.add('wrong');
+      answerLog.push('wrong');
+      updateProgressSeg(qIndex, 'wrong');
+    }
+
+    perTopicResult[cur.topic].t++;
+    if(isCorrect) perTopicResult[cur.topic].c++;
+
+    setTimeout(() => {
+      qIndex++;
+      if(qIndex < TOTAL_Q){
+        showQuestion();
+      } else {
+        finishQuiz();
+      }
+    }, 1100);
+  }
+
+  async function finishQuiz(){
+    const pct = correctCount / TOTAL_Q;
+    const passed = pct >= PASS_PCT;
+
+    document.getElementById('screen-quiz').classList.add('hidden');
+    document.getElementById('screen-results').classList.remove('hidden');
+    document.getElementById('screenLabel').textContent = 'Results';
+
+    const burst = document.getElementById('resultBurst');
+    burst.textContent = passed ? 'PASSED' : 'TRY AGAIN';
+    burst.className = 'burst ' + (passed ? 'pass' : 'fail');
+
+    document.getElementById('resultPct').textContent = Math.round(pct*100) + '%';
+    document.getElementById('resultPct').style.color = passed ? 'var(--good)' : 'var(--danger)';
+    document.getElementById('resultSub').textContent = correctCount + ' / ' + TOTAL_Q + ' correct \u00b7 pass mark is ' + Math.round(PASS_PCT*100) + '%';
+
+    const tb = document.getElementById('topicBreakdown');
+    tb.innerHTML = '';
+    ['rtf','golf','brand'].forEach(topic => {
+      const r = perTopicResult[topic];
+      const meta = TOPIC_META[topic];
+      const item = document.createElement('div');
+      item.className = 'tb-item';
+      item.innerHTML =
+        '<div class="tb-label" style="color:'+meta.color+'">'+meta.label+'</div>'+
+        '<div class="tb-score">'+r.c+'/'+r.t+'</div>';
+      tb.appendChild(item);
+    });
+
+    const actions = document.getElementById('resultActions');
+    actions.innerHTML = '';
+    const backBtn = document.createElement('div');
+    backBtn.className = 'btn primary';
+    backBtn.textContent = 'Back to students';
+    backBtn.addEventListener('click', goBackToSelect);
+    actions.appendChild(backBtn);
+
+    if(!passed){
+      const retakeBtn = document.createElement('div');
+      retakeBtn.className = 'btn retake';
+      retakeBtn.textContent = 'Retake quiz';
+      retakeBtn.addEventListener('click', () => startQuiz(currentStudent));
+      actions.appendChild(retakeBtn);
+    }
+
+    await saveResult(currentStudent, { pct, passed });
+  }
+
+  function goBackToSelect(){
+    clearInterval(timerInterval);
+    document.getElementById('screen-results').classList.add('hidden');
+    document.getElementById('screen-quiz').classList.add('hidden');
+    document.getElementById('screen-select').classList.remove('hidden');
+    document.getElementById('screenLabel').textContent = 'Creator Camp Quiz — Set 2';
+    renderStudentGrid();
+  }
+
+  (async function init(){
+    await loadBoard();
+    renderStudentGrid();
+  })();
+
+})();
+</script>
+</body>
+</html>
